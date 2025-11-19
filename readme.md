@@ -219,3 +219,59 @@ equipments:
 - contraseñas hasheadas
 - validacion datos entrada
 - usuarios solo ven sus equipos
+
+---
+
+## ejecutar con docker
+
+### requisitos
+
+* Docker
+* Docker Compose
+
+### pasos
+
+1. crear archivo `.env` (igual que en modo local):
+
+```
+PORT=4000
+DB_HOST=db
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=password
+DB_NAME=tlp4
+JWT_SECRET=clave-secreta
+JWT_EXPIRES_IN=24h
+```
+
+> nota: `DB_HOST` debe ser **db** porque es el nombre del servicio en docker-compose.
+
+2. levantar contenedores:
+
+```bash
+docker compose up -d --build
+```
+
+3. detener contenedores:
+
+```bash
+docker compose down
+```
+
+4. detener y borrar volúmenes (base de datos incluida):
+
+```bash
+docker compose down -v
+```
+
+### servicios levantados
+
+* API: [http://localhost:4000](http://localhost:4000)
+* MySQL: puerto 3306 (interno en docker)
+
+### estructura usada en docker-compose
+
+* servicio **db** → MySQL con volumen persistente
+* servicio **api** → backend ejecutando `yarn dev`
+* red interna → `formotex_network`
+

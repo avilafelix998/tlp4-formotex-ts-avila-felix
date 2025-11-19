@@ -1,0 +1,48 @@
+services:
+  db:
+    image: mysql:8
+    container_name: formotex_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: tlp4
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - formotex_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: formotex_api
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: password
+      DB_NAME: tlp4
+      JWT_SECRET: clave-muy-secreta-para-jwt
+      JWT_EXPIRES_IN: 24h
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    networks:
+      - formotex_network
+    command: ["./wait-for-db.sh", "yarn", "dev"]
+
+volumes:
+  mysql_data:
+
+networks:
+  formotex_network:
+    driver: bridge
